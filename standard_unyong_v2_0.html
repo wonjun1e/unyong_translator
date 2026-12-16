@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>우뇽어 번역기</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Pretendard & Inter 폰트 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Pretendard', 'Inter', '-apple-system', 'BlinkMacSystemFont', 'Apple SD Gothic Neo', 'sans-serif'],
+          },
+          colors: {
+            ink: '#09090B',
+            muted: '#71717A',
+            line: '#E4E4E7',
+            subtle: '#FAFAFA',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #FFFFFF;
+      color: #09090B;
+      font-family: 'Pretendard', 'Inter', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    textarea::-webkit-scrollbar {
+      width: 5px;
+    }
+    textarea::-webkit-scrollbar-thumb {
+      background-color: #E4E4E7;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-white text-ink selection:bg-ink selection:text-white">
+
+  <!-- 미니멀 상단 헤더 -->
+  <header class="w-full border-b border-line">
+    <div class="max-w-4xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between">
+      <h1 class="text-lg font-semibold tracking-tight text-ink">우뇽어 번역기</h1>
+      <span class="text-xs font-medium text-muted tracking-wide">v2.0</span>
+    </div>
+  </header>
+
+  <!-- 메인 번역기 영역 -->
+  <main class="flex-1 w-full max-w-4xl mx-auto px-5 sm:px-8 py-8 sm:py-12 flex flex-col justify-start">
+
+    <section class="w-full rounded-2xl border border-line bg-white shadow-[0_1px_3px_rgba(0,0,0,0.03)] overflow-hidden">
+
+      <!-- 언어 전환 및 옵션 상단 바 -->
+      <div class="px-4 sm:px-6 h-14 border-b border-line flex items-center justify-between gap-3">
+        <!-- 출발어 <-> 도착어 컨트롤 -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <span id="source-lang-label" class="text-sm font-semibold text-ink min-w-[44px] text-center">
+            한국어
+          </span>
+
+          <button
+            id="swap-btn"
+            type="button"
+            aria-label="언어 방향 전환"
+            title="언어 방향 전환"
+            class="p-2 rounded-lg text-muted hover:text-ink hover:bg-subtle active:scale-95 transition-all"
+          >
+            <svg id="swap-icon" class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
+            </svg>
+          </button>
+
+          <span id="target-lang-label" class="text-sm font-semibold text-ink min-w-[44px] text-center">
+            우뇽어
+          </span>
+        </div>
+
+        <!-- 단축 사전 토글 (한국어 -> 우뇽어 모드에서만 활성화) -->
+        <div id="shortcut-control" class="flex items-center">
+          <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+            <span class="text-xs font-medium text-muted">단축 사전 (~)</span>
+            <input id="toggle-shortcuts" type="checkbox" checked class="sr-only peer" />
+            <div class="w-8 h-4.5 bg-line rounded-full peer peer-checked:bg-ink relative transition-colors after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:w-3.5 after:h-3.5 after:bg-white after:rounded-full after:transition-transform peer-checked:after:translate-x-3.5 h-[18px]"></div>
+          </label>
+        </div>
+      </div>
+
+      <!-- 좌우 2단 입력 / 출력 패널 -->
+      <div class="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-line">
+
+        <!-- 왼쪽: 입력 영역 -->
+        <div class="flex flex-col justify-between p-5 sm:p-6 min-h-[250px] sm:min-h-[300px] bg-white">
+          <div class="relative flex-1 flex flex-col">
+            <textarea
+              id="input-text"
+              placeholder="번역할 내용을 입력하세요"
+              class="w-full flex-1 resize-none border-0 bg-transparent text-base sm:text-[17px] leading-relaxed text-ink placeholder:text-muted/50 focus:outline-none pr-12"
+            ></textarea>
+
+            <!-- 지우기 버튼 -->
+            <button
+              id="clear-btn"
+              type="button"
+              class="hidden absolute top-0 right-0 px-2 py-1 rounded-md text-xs font-medium text-muted hover:text-ink hover:bg-subtle transition-colors"
+            >
+              지우기
+            </button>
+          </div>
+
+          <!-- 우뇽어 -> 한국어 모드 전용 빠른 입력 바 -->
+          <div id="unyong-keypad" class="hidden mt-4 pt-3.5 border-t border-line">
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" data-token="우" class="token-btn px-2.5 py-1.5 rounded-lg border border-line bg-white hover:bg-ink hover:text-white hover:border-ink text-xs font-medium text-ink transition-colors">우</button>
+              <button type="button" data-token="뇨" class="token-btn px-2.5 py-1.5 rounded-lg border border-line bg-white hover:bg-ink hover:text-white hover:border-ink text-xs font-medium text-ink transition-colors">뇨</button>
+              <button type="button" data-token="뇽" class="token-btn px-2.5 py-1.5 rounded-lg border border-line bg-white hover:bg-ink hover:text-white hover:border-ink text-xs font-medium text-ink transition-colors">뇽</button>
+              <button type="button" data-token="뇨옹" class="token-btn px-2.5 py-1.5 rounded-lg border border-line bg-white hover:bg-ink hover:text-white hover:border-ink text-xs font-medium text-ink transition-colors">뇨옹</button>
+              <button type="button" data-token="웅" class="token-btn px-2.5 py-1.5 rounded-lg border border-line bg-white hover:bg-ink hover:text-white hover:border-ink text-xs font-medium text-ink transition-colors">웅</button>
+              <button type="button" data-token="우웅" class="token-btn px-2.5 py-1.5 rounded-lg border border-line bg-white hover:bg-ink hover:text-white hover:border-ink text-xs font-medium text-ink transition-colors">우웅</button>
+              <button type="button" data-token="!" class="token-btn px-2.5 py-1.5 rounded-lg border border-line bg-subtle hover:bg-ink hover:text-white hover:border-ink text-xs font-semibold text-ink transition-colors">!</button>
+              <button type="button" data-token="ㅇ" class="token-btn px-2.5 py-1.5 rounded-lg border border-line bg-subtle hover:bg-ink hover:text-white hover:border-ink text-xs font-semibold text-ink transition-colors">ㅇ</button>
+              <button type="button" data-token="~" class="token-btn px-2.5 py-1.5 rounded-lg border border-line bg-subtle hover:bg-ink hover:text-white hover:border-ink text-xs font-semibold text-ink transition-colors">~</button>
+              <button type="button" data-token=" " class="token-btn px-2.5 py-1.5 rounded-lg border border-line bg-subtle hover:bg-ink hover:text-white hover:border-ink text-xs font-medium text-muted transition-colors">띄어쓰기</button>
+            </div>
+          </div>
+
+          <!-- 하단 글자 수 -->
+          <div class="mt-4 pt-2 flex items-center justify-end">
+            <span class="text-xs text-muted"><span id="input-count">0</span>자</span>
+          </div>
+        </div>
+
+        <!-- 오른쪽: 출력 영역 -->
+        <div class="flex flex-col justify-between p-5 sm:p-6 min-h-[250px] sm:min-h-[300px] bg-subtle/60">
+          <div
+            id="output-text"
+            class="w-full flex-1 text-base sm:text-[17px] leading-relaxed text-ink whitespace-pre-wrap break-words select-all"
+          ><span class="text-muted/50">번역 결과</span></div>
+
+          <!-- 하단 복사 버튼 -->
+          <div class="mt-4 pt-2 flex items-center justify-between">
+            <span class="text-xs text-muted"><span id="output-count">0</span>자</span>
+
+            <button
+              id="copy-btn"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-line bg-white hover:bg-ink hover:text-white hover:border-ink active:scale-95 text-xs font-medium text-ink transition-all"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+              <span id="copy-label">복사</span>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 우뇽어 v2.0 번역 엔진 및 UI 스크립트 -->
+  <script>
+    // 1. 현대 한글 유니코드 자모 테이블
+    const CHOSEONG_LIST = [
+      'ㄱ', 'ㄲ', 'ㄴ', 'ㄷ', 'ㄸ', 'ㄹ', 'ㅁ', 'ㅂ', 'ㅃ', 'ㅅ',
+      'ㅆ', 'ㅇ', 'ㅈ', 'ㅉ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'
+    ];
+
+    const JUNGSEONG_LIST = [
+      'ㅏ', 'ㅐ', 'ㅑ', 'ㅒ', 'ㅓ', 'ㅔ', 'ㅕ', 'ㅖ', 'ㅗ', 'ㅘ',
+      'ㅙ', 'ㅚ', 'ㅛ', 'ㅜ', 'ㅝ', 'ㅞ', 'ㅟ', 'ㅠ', 'ㅡ', 'ㅢ', 'ㅣ'
+    ];
+
+    const JONGSEONG_LIST = [
+      '', 'ㄱ', 'ㄲ', 'ㄳ', 'ㄴ', 'ㄵ', 'ㄶ', 'ㄷ', 'ㄹ', 'ㄺ',
+      'ㄻ', 'ㄼ', 'ㄽ', 'ㄾ', 'ㄿ', 'ㅀ', 'ㅁ', 'ㅂ', 'ㅄ', 'ㅅ',
+      'ㅆ', 'ㅇ', 'ㅈ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'
+    ];
+
+    // 2. 우뇽어 v2.0 매핑 테이블
+    const CHO_TO_UN = {
+      'ㅇ': '우',     'ㄱ': '뇨',     'ㄲ': '뇨!',
+      'ㄴ': '우우',   'ㄹ': '우뇨',   'ㅅ': '뇨우',   'ㅆ': '뇨우!',  'ㅁ': '뇨뇨',
+      'ㅂ': '우!우',  'ㅃ': '우!우!', 'ㅈ': '우!뇨',  'ㅉ': '우!뇨!',
+      'ㄷ': '뇨!우',  'ㄸ': '뇨!우!', 'ㅎ': '뇨!뇨',
+      'ㅊ': '우우우', 'ㅋ': '우우뇨', 'ㅌ': '우뇨우', 'ㅍ': '우뇨뇨'
+    };
+
+    const JUNG_TO_UN = {
+      'ㅏ': '뇽',       'ㅗ': '뇨옹',     'ㅓ': '웅',       'ㅜ': '우웅',
+      'ㅐ': '뇽!',      'ㅘ': '뇨옹!',    'ㅔ': '웅!',      'ㅝ': '우웅!',
+      'ㅣ': '뇽뇽',     'ㅡ': '웅웅',     'ㅕ': '뇨옹뇽',   'ㅑ': '뇨옹웅',
+      'ㅛ': '우웅뇽',   'ㅠ': '우웅웅',   'ㅚ': '뇽웅',     'ㅟ': '웅뇽',
+      'ㅢ': '뇽뇨옹',   'ㅖ': '웅뇨옹',   'ㅒ': '뇨옹뇨옹',
+      'ㅙ': '우웅뇨옹', 'ㅞ': '우웅우웅'
+    };
+
+    const JONG_TO_UN = {
+      '': '',
+      'ㅇ': 'ㅇ',
+      'ㄴ': 'ㅇ뇽',       'ㄱ': 'ㅇ우웅',     'ㄹ': 'ㅇ뇨옹',
+      'ㅁ': 'ㅇ웅!',      'ㅂ': 'ㅇ뇽!',      'ㅅ': 'ㅇ우웅!',    'ㄷ': 'ㅇ뇨옹!',
+      'ㅈ': 'ㅇ웅웅',     'ㅊ': 'ㅇ뇽뇽',     'ㅋ': 'ㅇ우웅웅',   'ㅌ': 'ㅇ뇨옹뇨옹',
+      'ㅍ': 'ㅇ웅뇽',     'ㅎ': 'ㅇ뇽웅',
+      'ㄲ': 'ㅇ우웅우웅!', 'ㅆ': 'ㅇ우웅뇽!',   'ㄳ': 'ㅇ우웅뇨옹!',
+      'ㄵ': 'ㅇ뇽웅!',     'ㄶ': 'ㅇ뇽뇨옹!',   'ㄺ': 'ㅇ뇨옹우웅!',
+      'ㄻ': 'ㅇ뇨옹웅!',   'ㄼ': 'ㅇ뇨옹뇽!',   'ㄽ': 'ㅇ뇨옹뇨옹!',
+      'ㄾ': 'ㅇ웅우웅!',   'ㄿ': 'ㅇ웅뇨옹!',   'ㅀ': 'ㅇ뇽뇽!',
+      'ㅄ': 'ㅇ웅웅!'
+    };
+
+    const SHORTCUT_KO_TO_UN = {
+      '우뇽': '우뇽~',
+      '안녕': '우뇨옹~',
+      '좋아': '뇨옹~',
+      '에서': '뇨뇨~',
+      '은': '뇽~',
+      '는': '우우웅~',
+      '이': '웅~',
+      '가': '뇨뇽~',
+      '을': '우웅~',
+      '를': '우뇨우웅~',
+      '에': '뇨~'
+    };
+
+    // 역방향 테이블 및 최장 일치 정렬 키
+    const UN_TO_CHO = Object.fromEntries(Object.entries(CHO_TO_UN).map(([k, v]) => [v, k]));
+    const UN_TO_JUNG = Object.fromEntries(Object.entries(JUNG_TO_UN).map(([k, v]) => [v, k]));
+    const UN_TO_JONG = Object.fromEntries(
+      Object.entries(JONG_TO_UN).filter(([k]) => k !== '' && k !== 'ㅇ').map(([k, v]) => [v, k])
+    );
+    const SHORTCUT_UN_TO_KO = Object.fromEntries(Object.entries(SHORTCUT_KO_TO_UN).map(([k, v]) => [v, k]));
+
+    const SORTED_CHO_KEYS = Object.keys(UN_TO_CHO).sort((a, b) => b.length - a.length);
+    const SORTED_JUNG_KEYS = Object.keys(UN_TO_JUNG).sort((a, b) => b.length - a.length);
+    const SORTED_JONG_KEYS = Object.keys(UN_TO_JONG).sort((a, b) => b.length - a.length);
+    const SORTED_SHORTCUT_UN_KEYS = Object.keys(SHORTCUT_UN_TO_KO).sort((a, b) => b.length - a.length);
+    const SORTED_SHORTCUT_KO_KEYS = Object.keys(SHORTCUT_KO_TO_UN).sort((a, b) => b.length - a.length);
+
+    // 3. 한글 자모 분해 / 조합
+    function decomposeSyllable(ch) {
+      const code = ch.charCodeAt(0) - 0xAC00;
+      if (code < 0 || code >= 11172) return null;
+      return {
+        cho: CHOSEONG_LIST[Math.floor(code / 588)],
+        jung: JUNGSEONG_LIST[Math.floor((code % 588) / 28)],
+        jong: JONGSEONG_LIST[code % 28]
+      };
+    }
+
+    function composeSyllable(cho, jung, jong = '') {
+      const choIdx = CHOSEONG_LIST.indexOf(cho);
+      const jungIdx = JUNGSEONG_LIST.indexOf(jung);
+      const jongIdx = JONGSEONG_LIST.indexOf(jong);
+      if (choIdx === -1 || jungIdx === -1 || jongIdx === -1) return '?';
+      return String.fromCharCode(0xAC00 + (choIdx * 21 + jungIdx) * 28 + jongIdx);
+    }
+
+    // 4. 인코더: 한국어 -> 우뇽어
+    function encodeHangulChunk(chunk, useShortcuts) {
+      if (!chunk) return '';
+
+      if (useShortcuts) {
+        if (Object.prototype.hasOwnProperty.call(SHORTCUT_KO_TO_UN, chunk)) {
+          return SHORTCUT_KO_TO_UN[chunk];
+        }
+        for (const koKey of SORTED_SHORTCUT_KO_KEYS) {
+          if (chunk.length > koKey.length && chunk.endsWith(koKey)) {
+            const stem = chunk.slice(0, -koKey.length);
+            return `${encodeHangulChunk(stem, useShortcuts)} ${SHORTCUT_KO_TO_UN[koKey]}`;
+          }
+        }
+      }
+
+      const tokens = [];
+      for (const ch of chunk) {
+        const dec = decomposeSyllable(ch);
+        if (!dec) {
+          tokens.push(ch);
+          continue;
+        }
+        const cvPart = CHO_TO_UN[dec.cho] + JUNG_TO_UN[dec.jung];
+        const jongPart = JONG_TO_UN[dec.jong];
+        tokens.push(jongPart ? `${cvPart} ${jongPart}` : cvPart);
+      }
+      return tokens.join(' ');
+    }
+
+    function encode(text, useShortcuts = true) {
+      const parts = text.match(/[가-힣]+|[^가-힣]+/g) || [];
+      return parts.map(part => (/^[가-힣]+$/.test(part) ? encodeHangulChunk(part, useShortcuts) : part)).join('');
+    }
+
+    // 5. 디코더: 우뇽어 -> 한국어 (LL(1) 전방 탐색 파서)
+    function matchLongest(text, pos, keys) {
+      for (const key of keys) {
+        const end = pos + key.length;
+        if (text.startsWith(key, pos) && !text.startsWith('~', end)) {
+          return key;
+        }
+      }
+      return null;
+    }
+
+    function decode(unyongText) {
+      const clean = unyongText.replace(/[ \t]/g, '');
+      let pos = 0;
+      const n = clean.length;
+      const output = [];
+
+      while (pos < n) {
+        // 단축 사전 매칭
+        let matchedSc = null;
+        for (const scKey of SORTED_SHORTCUT_UN_KEYS) {
+          if (clean.startsWith(scKey, pos)) {
+            matchedSc = scKey;
+            break;
+          }
+        }
+        if (matchedSc !== null) {
+          output.push(SHORTCUT_UN_TO_KO[matchedSc]);
+          pos += matchedSc.length;
+          continue;
+        }
+
+        // 일반 음절 매칭
+        const choUn = matchLongest(clean, pos, SORTED_CHO_KEYS);
+        if (choUn !== null) {
+          const jungPos = pos + choUn.length;
+          const jungUn = matchLongest(clean, jungPos, SORTED_JUNG_KEYS);
+
+          if (jungUn !== null) {
+            const jongPos = jungPos + jungUn.length;
+            let jong = '';
+
+            if (jongPos < n && clean[jongPos] === 'ㅇ') {
+              const jongUn = matchLongest(clean, jongPos, SORTED_JONG_KEYS);
+              if (jongUn !== null) {
+                jong = UN_TO_JONG[jongUn];
+                pos = jongPos + jongUn.length;
+              } else {
+                jong = 'ㅇ';
+                pos = jongPos + 1;
+              }
+            } else {
+              pos = jongPos;
+            }
+
+            output.push(composeSyllable(UN_TO_CHO[choUn], UN_TO_JUNG[jungUn], jong));
+            continue;
+          }
+        }
+
+        // 비(非)우뇽어 문자 그대로 유지
+        output.push(clean[pos]);
+        pos += 1;
+      }
+
+      return output.join('');
+    }
+
+    // 6. DOM 컨트롤
+    let isKoToUn = true;
+
+    const inputEl = document.getElementById('input-text');
+    const outputEl = document.getElementById('output-text');
+    const clearBtn = document.getElementById('clear-btn');
+    const swapBtn = document.getElementById('swap-btn');
+    const swapIcon = document.getElementById('swap-icon');
+    const sourceLabel = document.getElementById('source-lang-label');
+    const targetLabel = document.getElementById('target-lang-label');
+    const shortcutControl = document.getElementById('shortcut-control');
+    const toggleShortcuts = document.getElementById('toggle-shortcuts');
+    const unyongKeypad = document.getElementById('unyong-keypad');
+    const inputCount = document.getElementById('input-count');
+    const outputCount = document.getElementById('output-count');
+    const copyBtn = document.getElementById('copy-btn');
+    const copyLabel = document.getElementById('copy-label');
+
+    function updateTranslation() {
+      const value = inputEl.value;
+      inputCount.textContent = value.length;
+      clearBtn.classList.toggle('hidden', value.length === 0);
+
+      if (value.length === 0) {
+        outputEl.innerHTML = '<span class="text-muted/50">번역 결과</span>';
+        outputCount.textContent = '0';
+        return;
+      }
+
+      const translated = isKoToUn ? encode(value, toggleShortcuts.checked) : decode(value);
+      outputEl.textContent = translated;
+      outputCount.textContent = translated.length;
+    }
+
+    swapBtn.addEventListener('click', () => {
+      const hasOutput = !outputEl.querySelector('span') && outputEl.textContent.length > 0;
+      const currentOutput = hasOutput ? outputEl.textContent : '';
+
+      isKoToUn = !isKoToUn;
+
+      if (isKoToUn) {
+        sourceLabel.textContent = '한국어';
+        targetLabel.textContent = '우뇽어';
+        shortcutControl.classList.remove('invisible');
+        unyongKeypad.classList.add('hidden');
+        swapIcon.style.transform = 'rotate(0deg)';
+      } else {
+        sourceLabel.textContent = '우뇽어';
+        targetLabel.textContent = '한국어';
+        shortcutControl.classList.add('invisible');
+        unyongKeypad.classList.remove('hidden');
+        swapIcon.style.transform = 'rotate(180deg)';
+      }
+
+      if (currentOutput) {
+        inputEl.value = currentOutput;
+      }
+      updateTranslation();
+    });
+
+    inputEl.addEventListener('input', updateTranslation);
+    toggleShortcuts.addEventListener('change', updateTranslation);
+
+    clearBtn.addEventListener('click', () => {
+      inputEl.value = '';
+      inputEl.focus();
+      updateTranslation();
+    });
+
+    // 우뇽어 빠른 입력 패드
+    document.querySelectorAll('.token-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const token = btn.getAttribute('data-token');
+        const start = inputEl.selectionStart;
+        const end = inputEl.selectionEnd;
+        const current = inputEl.value;
+        inputEl.value = current.slice(0, start) + token + current.slice(end);
+        const nextPos = start + token.length;
+        inputEl.focus();
+        inputEl.setSelectionRange(nextPos, nextPos);
+        updateTranslation();
+      });
+    });
+
+    // 클립보드 복사 (iFrame 호환)
+    copyBtn.addEventListener('click', () => {
+      if (outputEl.querySelector('span') || !outputEl.textContent) return;
+
+      const temp = document.createElement('textarea');
+      temp.value = outputEl.textContent;
+      temp.style.position = 'fixed';
+      temp.style.opacity = '0';
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand('copy');
+        copyLabel.textContent = '복사됨';
+        setTimeout(() => {
+          copyLabel.textContent = '복사';
+        }, 1500);
+      } finally {
+        document.body.removeChild(temp);
+      }
+    });
+  </script>
+</body>
+</html>
