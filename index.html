@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko">어
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -123,6 +123,7 @@
               <button type="button" data-token="뇨" class="token-btn px-2.5 py-1.5 rounded-lg border border-line bg-white hover:bg-ink hover:text-white hover:border-ink text-xs font-medium text-ink transition-colors">뇨</button>
               <button type="button" data-token="뇽" class="token-btn px-2.5 py-1.5 rounded-lg border border-line bg-white hover:bg-ink hover:text-white hover:border-ink text-xs font-medium text-ink transition-colors">뇽</button>
               <button type="button" data-token="뇨옹" class="token-btn px-2.5 py-1.5 rounded-lg border border-line bg-white hover:bg-ink hover:text-white hover:border-ink text-xs font-medium text-ink transition-colors">뇨옹</button>
+              <button type="button" data-token="우옹" class="token-btn px-2.5 py-1.5 rounded-lg border border-line bg-white hover:bg-ink hover:text-white hover:border-ink text-xs font-medium text-ink transition-colors">우옹</button>
               <button type="button" data-token="웅" class="token-btn px-2.5 py-1.5 rounded-lg border border-line bg-white hover:bg-ink hover:text-white hover:border-ink text-xs font-medium text-ink transition-colors">웅</button>
               <button type="button" data-token="우웅" class="token-btn px-2.5 py-1.5 rounded-lg border border-line bg-white hover:bg-ink hover:text-white hover:border-ink text-xs font-medium text-ink transition-colors">우웅</button>
               <button type="button" data-token="!" class="token-btn px-2.5 py-1.5 rounded-lg border border-line bg-subtle hover:bg-ink hover:text-white hover:border-ink text-xs font-semibold text-ink transition-colors">!</button>
@@ -195,12 +196,13 @@
       'ㅊ': '우우우', 'ㅋ': '우우뇨', 'ㅌ': '우뇨우', 'ㅍ': '우뇨뇨'
     };
 
+    // 중성: 닫힌 음절 {뇽, 뇨옹, 우옹, 우웅} + ! (열린 초성 {우, 뇨}와 100% 서로소 유지)
     const JUNG_TO_UN = {
-      'ㅏ': '뇽',       'ㅗ': '뇨옹',     'ㅓ': '웅',       'ㅜ': '우웅',
-      'ㅐ': '뇽!',      'ㅘ': '뇨옹!',    'ㅔ': '웅!',      'ㅝ': '우웅!',
-      'ㅣ': '뇽뇽',     'ㅡ': '웅웅',     'ㅕ': '뇨옹뇽',   'ㅑ': '뇨옹웅',
-      'ㅛ': '우웅뇽',   'ㅠ': '우웅웅',   'ㅚ': '뇽웅',     'ㅟ': '웅뇽',
-      'ㅢ': '뇽뇨옹',   'ㅖ': '웅뇨옹',   'ㅒ': '뇨옹뇨옹',
+      'ㅏ': '뇽',       'ㅗ': '뇨옹',     'ㅓ': '우옹',     'ㅜ': '우웅',
+      'ㅐ': '뇽!',      'ㅘ': '뇨옹!',    'ㅔ': '우옹!',    'ㅝ': '우웅!',
+      'ㅣ': '뇽뇽',     'ㅡ': '우옹우옹', 'ㅕ': '뇨옹뇽',   'ㅑ': '뇨옹우옹',
+      'ㅛ': '우웅뇽',   'ㅠ': '우웅우옹', 'ㅚ': '뇽우옹',   'ㅟ': '우옹뇽',
+      'ㅢ': '뇽뇨옹',   'ㅖ': '우옹뇨옹', 'ㅒ': '뇨옹뇨옹',
       'ㅙ': '우웅뇨옹', 'ㅞ': '우웅우웅'
     };
 
@@ -208,14 +210,14 @@
       '': '',
       'ㅇ': 'ㅇ',
       'ㄴ': 'ㅇ뇽',       'ㄱ': 'ㅇ우웅',     'ㄹ': 'ㅇ뇨옹',
-      'ㅁ': 'ㅇ웅!',      'ㅂ': 'ㅇ뇽!',      'ㅅ': 'ㅇ우웅!',    'ㄷ': 'ㅇ뇨옹!',
-      'ㅈ': 'ㅇ웅웅',     'ㅊ': 'ㅇ뇽뇽',     'ㅋ': 'ㅇ우웅웅',   'ㅌ': 'ㅇ뇨옹뇨옹',
-      'ㅍ': 'ㅇ웅뇽',     'ㅎ': 'ㅇ뇽웅',
+      'ㅁ': 'ㅇ우옹!',    'ㅂ': 'ㅇ뇽!',      'ㅅ': 'ㅇ우웅!',    'ㄷ': 'ㅇ뇨옹!',
+      'ㅈ': 'ㅇ우옹우옹', 'ㅊ': 'ㅇ뇽뇽',     'ㅋ': 'ㅇ우웅우웅', 'ㅌ': 'ㅇ뇨옹뇨옹',
+      'ㅍ': 'ㅇ우옹뇽',   'ㅎ': 'ㅇ뇽우옹',
       'ㄲ': 'ㅇ우웅우웅!', 'ㅆ': 'ㅇ우웅뇽!',   'ㄳ': 'ㅇ우웅뇨옹!',
-      'ㄵ': 'ㅇ뇽웅!',     'ㄶ': 'ㅇ뇽뇨옹!',   'ㄺ': 'ㅇ뇨옹우웅!',
-      'ㄻ': 'ㅇ뇨옹웅!',   'ㄼ': 'ㅇ뇨옹뇽!',   'ㄽ': 'ㅇ뇨옹뇨옹!',
-      'ㄾ': 'ㅇ웅우웅!',   'ㄿ': 'ㅇ웅뇨옹!',   'ㅀ': 'ㅇ뇽뇽!',
-      'ㅄ': 'ㅇ웅웅!'
+      'ㄵ': 'ㅇ뇽우옹!',   'ㄶ': 'ㅇ뇽뇨옹!',   'ㄺ': 'ㅇ뇨옹우웅!',
+      'ㄻ': 'ㅇ뇨옹우옹!', 'ㄼ': 'ㅇ뇨옹뇽!',   'ㄽ': 'ㅇ뇨옹뇨옹!',
+      'ㄾ': 'ㅇ우옹우웅!', 'ㄿ': 'ㅇ우옹뇨옹!', 'ㅀ': 'ㅇ뇽뇽!',
+      'ㅄ': 'ㅇ우옹우옹!'
     };
 
     const SHORTCUT_KO_TO_UN = {
@@ -225,7 +227,7 @@
       '에서': '뇨뇨~',
       '은': '뇽~',
       '는': '우우웅~',
-      '이': '웅~',
+      '이': '우옹~',
       '가': '뇨뇽~',
       '을': '우웅~',
       '를': '우뇨우웅~',
@@ -329,15 +331,13 @@
         if (matchedSc !== null) {
           output.push(SHORTCUT_UN_TO_KO[matchedSc]);
           pos += matchedSc.length;
-          continue;
-        }
-
-        // 일반 음절 매칭
-        const choUn = matchLongest(clean, pos, SORTED_CHO_KEYS);
-        if (choUn !== null) {
+        // 일반 음절 매칭: 후보 초성 뒤에 유효한 중성이 이어지는지 함께 검증
+        let matchedSyllable = false;
+        for (const choUn of SORTED_CHO_KEYS) {
           const jungPos = pos + choUn.length;
-          const jungUn = matchLongest(clean, jungPos, SORTED_JUNG_KEYS);
+          if (!clean.startsWith(choUn, pos) || clean.startsWith('~', jungPos)) continue;
 
+          const jungUn = matchLongest(clean, jungPos, SORTED_JUNG_KEYS);
           if (jungUn !== null) {
             const jongPos = jungPos + jungUn.length;
             let jong = '';
@@ -356,9 +356,11 @@
             }
 
             output.push(composeSyllable(UN_TO_CHO[choUn], UN_TO_JUNG[jungUn], jong));
-            continue;
+            matchedSyllable = true;
+            break;
           }
         }
+        if (matchedSyllable) continue;
 
         // 비(非)우뇽어 문자 그대로 유지
         output.push(clean[pos]);
