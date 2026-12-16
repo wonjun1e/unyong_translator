@@ -3,7 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>우뇽어 번역기</title>
+  <title>우뇽어 번역기 v3.0</title>
+  <!-- Open Graph 메타 태그 -->
+  <meta property="og:title" content="우뇽어 번역기 v3.0" />
+  <meta property="og:description" content="현대 한글 11,172자 무손실 양방향 번역기" />
+  <meta property="og:type" content="website" />
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Inter & Pretendard 폰트 -->
@@ -19,9 +23,9 @@
             sans: ['Pretendard', 'Inter', '-apple-system', 'BlinkMacSystemFont', 'Apple SD Gothic Neo', 'sans-serif'],
           },
           colors: {
-            ink: '#111111',
-            muted: '#71717A',
-            line: '#E4E4E7',
+            ink: '#000000',
+            muted: '#6B7280',
+            line: '#E5E7EB',
             subtle: '#FAFAFA',
           }
         }
@@ -31,7 +35,7 @@
   <style>
     body {
       background-color: #FFFFFF;
-      color: #111111;
+      color: #000000;
       font-family: 'Pretendard', 'Inter', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
       -webkit-font-smoothing: antialiased;
     }
@@ -39,33 +43,28 @@
       width: 5px;
     }
     textarea::-webkit-scrollbar-thumb {
-      background-color: #E4E4E7;
+      background-color: #E5E7EB;
       border-radius: 9999px;
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col bg-white text-ink selection:bg-ink selection:text-white">
+<body class="min-h-screen flex flex-col bg-white text-ink selection:bg-black selection:text-white">
 
   <!-- 미니멀 상단 헤더 -->
   <header class="w-full border-b border-line">
-    <div class="max-w-4xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between">
+    <div class="max-w-[960px] mx-auto px-5 sm:px-8 h-16 flex items-center justify-between">
       <h1 class="text-lg font-semibold tracking-tight text-ink">우뇽어 번역기</h1>
-
-      <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
-        <span class="text-xs font-medium text-muted">단축 사전 (~)</span>
-        <input id="toggle-shortcuts" type="checkbox" checked class="sr-only peer" />
-        <div class="w-8 h-[18px] bg-line rounded-full peer peer-checked:bg-ink relative transition-colors after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:w-3.5 after:h-3.5 after:bg-white after:rounded-full after:transition-transform peer-checked:after:translate-x-3.5"></div>
-      </label>
+      <span class="text-xs font-medium tracking-wider text-muted">v3.0</span>
     </div>
   </header>
 
   <!-- 메인 번역기 영역 -->
-  <main class="flex-1 w-full max-w-4xl mx-auto px-5 sm:px-8 py-8 sm:py-12 flex flex-col justify-start">
+  <main class="flex-1 w-full max-w-[960px] mx-auto px-5 sm:px-8 py-8 sm:py-12 flex flex-col justify-start">
 
-    <section class="w-full rounded-2xl border border-line bg-white overflow-hidden">
+    <section class="w-full rounded-2xl border border-line bg-white shadow-[0_1px_3px_rgba(0,0,0,0.03)] overflow-hidden">
 
-      <!-- 언어 전환 상단 바 -->
-      <div class="px-4 sm:px-6 h-14 border-b border-line flex items-center justify-between gap-3">
+      <!-- 상단 언어 전환 및 단축 사전 토글 바 -->
+      <div class="px-5 sm:px-6 h-14 border-b border-line flex items-center justify-between gap-3">
         <div class="flex items-center gap-2 sm:gap-3">
           <span id="source-lang-label" class="text-sm font-semibold text-ink min-w-[44px] text-center">
             한국어
@@ -87,18 +86,24 @@
             우뇽어
           </span>
         </div>
+
+        <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+          <span class="text-xs font-medium text-muted">단축 사전 (~)</span>
+          <input id="toggle-shortcuts" type="checkbox" checked class="sr-only peer" />
+          <div class="w-8 h-[18px] bg-line rounded-full peer peer-checked:bg-ink relative transition-colors after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:w-3.5 after:h-3.5 after:bg-white after:rounded-full after:transition-transform peer-checked:after:translate-x-3.5"></div>
+        </label>
       </div>
 
       <!-- 좌우 2단 입력 / 출력 패널 -->
       <div class="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-line">
 
         <!-- 왼쪽: 입력 영역 -->
-        <div class="flex flex-col justify-between p-5 sm:p-6 min-h-[260px] sm:min-h-[300px] bg-white">
+        <div class="flex flex-col justify-between p-5 sm:p-6 min-h-[240px] sm:min-h-[280px] bg-white">
           <div class="relative flex-1 flex flex-col">
             <textarea
               id="input-text"
               placeholder="번역할 내용을 입력하세요"
-              class="w-full flex-1 resize-none border-0 bg-transparent text-base sm:text-[17px] leading-relaxed text-ink placeholder:text-muted/50 focus:outline-none pr-12"
+              class="w-full flex-1 min-h-[160px] resize-none border-0 bg-transparent text-base sm:text-[17px] leading-relaxed text-ink placeholder:text-muted/50 focus:outline-none pr-12"
             ></textarea>
 
             <button
@@ -115,10 +120,8 @@
             <div class="flex flex-wrap gap-1.5">
               <button type="button" data-token="우" class="token-btn px-2.5 py-1.5 rounded-lg border border-line bg-white hover:bg-ink hover:text-white hover:border-ink text-xs font-medium text-ink transition-colors">우</button>
               <button type="button" data-token="뇨" class="token-btn px-2.5 py-1.5 rounded-lg border border-line bg-white hover:bg-ink hover:text-white hover:border-ink text-xs font-medium text-ink transition-colors">뇨</button>
-              <button type="button" data-token="뇽" class="token-btn px-2.5 py-1.5 rounded-lg border border-line bg-white hover:bg-ink hover:text-white hover:border-ink text-xs font-medium text-ink transition-colors">뇽</button>
-              <button type="button" data-token="뇨옹" class="token-btn px-2.5 py-1.5 rounded-lg border border-line bg-white hover:bg-ink hover:text-white hover:border-ink text-xs font-medium text-ink transition-colors">뇨옹</button>
               <button type="button" data-token="웅" class="token-btn px-2.5 py-1.5 rounded-lg border border-line bg-white hover:bg-ink hover:text-white hover:border-ink text-xs font-medium text-ink transition-colors">웅</button>
-              <button type="button" data-token="우웅" class="token-btn px-2.5 py-1.5 rounded-lg border border-line bg-white hover:bg-ink hover:text-white hover:border-ink text-xs font-medium text-ink transition-colors">우웅</button>
+              <button type="button" data-token="뇽" class="token-btn px-2.5 py-1.5 rounded-lg border border-line bg-white hover:bg-ink hover:text-white hover:border-ink text-xs font-medium text-ink transition-colors">뇽</button>
               <button type="button" data-token="!" class="token-btn px-2.5 py-1.5 rounded-lg border border-line bg-subtle hover:bg-ink hover:text-white hover:border-ink text-xs font-semibold text-ink transition-colors">!</button>
               <button type="button" data-token="ㅇ" class="token-btn px-2.5 py-1.5 rounded-lg border border-line bg-subtle hover:bg-ink hover:text-white hover:border-ink text-xs font-semibold text-ink transition-colors">ㅇ</button>
               <button type="button" data-token="~" class="token-btn px-2.5 py-1.5 rounded-lg border border-line bg-subtle hover:bg-ink hover:text-white hover:border-ink text-xs font-semibold text-ink transition-colors">~</button>
@@ -126,19 +129,18 @@
             </div>
           </div>
 
-          <div class="mt-4 pt-2 flex items-center justify-end">
+          <div class="mt-4 pt-2 flex items-center justify-start">
             <span class="text-xs text-muted"><span id="input-count">0</span>자</span>
           </div>
         </div>
 
         <!-- 오른쪽: 출력 영역 -->
-        <div class="flex flex-col justify-between p-5 sm:p-6 min-h-[260px] sm:min-h-[300px] bg-subtle/60">
-          <textarea
+        <div class="flex flex-col justify-between p-5 sm:p-6 min-h-[240px] sm:min-h-[280px] bg-subtle/50">
+          <div
             id="output-text"
-            readonly
-            placeholder="번역 결과"
-            class="w-full flex-1 resize-none border-0 bg-transparent text-base sm:text-[17px] leading-relaxed text-ink placeholder:text-muted/50 focus:outline-none"
-          ></textarea>
+            aria-live="polite"
+            class="w-full flex-1 min-h-[160px] whitespace-pre-wrap break-words text-base sm:text-[17px] leading-relaxed text-muted/50 select-all"
+          >번역 결과</div>
 
           <div class="mt-4 pt-2 flex items-center justify-between">
             <span class="text-xs text-muted"><span id="output-count">0</span>자</span>
@@ -161,7 +163,7 @@
 
   </main>
 
-  <!-- 우뇽어 v2.1 무충돌 양방향 번역 엔진 -->
+  <!-- 우뇽어 v3.0 (초성 'ㅇ' 생략 + 접두어 무충돌 + 홀짝 패리티) 양방향 엔진 -->
   <script>
     // 1. 현대 한글 유니코드 자모 표준 테이블 (초성 19, 중성 21, 종성 28)
     const CHOSEONG_LIST = [
@@ -180,59 +182,60 @@
       'ㅆ', 'ㅇ', 'ㅈ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'
     ];
 
-    // 2. 우뇽어 v2.1 무충돌 음운 · 형태소 매핑 테이블
-    // ① 초성 (19개): '우'와 '뇨'가 엄격히 교차('우우'/'뇨뇨' 배제)하여 중성과 절대 충돌하지 않음
+    // 2. 우뇽어 v3.0 음운 · 형태소 매핑 테이블
+    // ① 초성 (19개): 반드시 '웅' (+ 선택적 '!')으로 종결, 'ㅇ'은 공백(생략)
     const CHO_TO_UN = {
-      'ㅇ': '우',     'ㄱ': '뇨',     'ㄲ': '뇨!',    'ㅎ': '우!',
-      'ㄴ': '우뇨',   'ㄹ': '뇨우',   'ㅅ': '뇨우!',  'ㅁ': '우뇨!',
-      'ㅂ': '우!뇨',  'ㅃ': '우!뇨!', 'ㅈ': '뇨!우',  'ㅉ': '뇨!우!',
-      'ㄷ': '우뇨우', 'ㄸ': '우뇨우!','ㅊ': '뇨우뇨', 'ㅋ': '뇨우뇨!',
-      'ㅌ': '우!뇨우','ㅍ': '뇨!우뇨','ㅆ': '우뇨!우'
+      'ㄱ': '우웅',     'ㄲ': '우웅!',    'ㄴ': '뇨웅',     'ㄷ': '우우뇨웅', 'ㄸ': '우우뇨웅!',
+      'ㄹ': '우우웅',   'ㅁ': '뇨우웅',   'ㅂ': '뇨뇨웅',   'ㅃ': '뇨뇨웅!',  'ㅅ': '우뇨웅',
+      'ㅆ': '우뇨웅!',  'ㅇ': '',         'ㅈ': '우우우웅', 'ㅉ': '우우우웅!','ㅊ': '우뇨뇨웅',
+      'ㅋ': '뇨우우웅', 'ㅌ': '뇨우뇨웅', 'ㅍ': '뇨뇨우웅', 'ㅎ': '우뇨우웅'
     };
 
-    // ② 중성 (21개): 닫힌 음절('뇽', '웅', '뇨옹', '우웅') + '!' 조합
+    // ② 중성 (21개): 반드시 '뇽' (+ 선택적 '!')으로 종결
     const JUNG_TO_UN = {
-      'ㅏ': '뇽',       'ㅓ': '웅',       'ㅐ': '뇽!',      'ㅔ': '웅!',
-      'ㅗ': '뇨옹',     'ㅜ': '우웅',     'ㅘ': '뇨옹!',    'ㅝ': '우웅!',
-      'ㅣ': '뇨옹뇽',   'ㅡ': '우웅웅',   'ㅕ': '뇨옹웅',   'ㅑ': '우웅뇽',
-      'ㅛ': '뇨옹뇨옹', 'ㅠ': '우웅우웅', 'ㅚ': '뇨옹뇽!',  'ㅟ': '우웅웅!',
-      'ㅢ': '뇨옹웅!',  'ㅖ': '우웅뇽!',  'ㅒ': '뇨옹뇨옹!','ㅙ': '우웅우웅!',
-      'ㅞ': '뇨옹우웅'
+      'ㅏ': '우뇽',     'ㅐ': '우뇽!',    'ㅑ': '우우우뇽', 'ㅒ': '우우우뇽!','ㅓ': '뇨뇽',
+      'ㅔ': '뇨뇽!',    'ㅕ': '뇨뇨뇽',   'ㅖ': '뇨뇨뇽!',  'ㅗ': '우우뇽',   'ㅘ': '뇨우뇽!',
+      'ㅙ': '우뇨우뇽!','ㅚ': '우우뇽!',  'ㅛ': '우뇨우뇽', 'ㅜ': '우뇨뇽',   'ㅝ': '우우뇨뇽',
+      'ㅞ': '우우뇨뇽!','ㅟ': '우뇨뇽!',  'ㅠ': '우뇨뇨뇽', 'ㅡ': '뇽',       'ㅢ': '뇽!',
+      'ㅣ': '뇨우뇽'
     };
 
-    // ③ 종성 (27개): 항상 'ㅇ' + 접두어(Prefix-free) 닫힌 음절 꼬리로 구성
+    // ③ 종성 (28개): 없음('') 또는 반드시 'ㅇ'으로 시작하고 '웅'/'뇽' (+ 선택적 '!')으로 종결
     const JONG_TO_UN = {
       '': '',
-      'ㅇ': 'ㅇ웅',       'ㄴ': 'ㅇ뇽',       'ㅁ': 'ㅇ웅!',      'ㅂ': 'ㅇ뇽!',
-      'ㄱ': 'ㅇ우웅뇽',   'ㄹ': 'ㅇ뇨옹뇽',   'ㅅ': 'ㅇ우웅웅',   'ㄷ': 'ㅇ뇨옹웅',
-      'ㅈ': 'ㅇ우웅뇽!',  'ㅊ': 'ㅇ뇨옹뇽!',  'ㅋ': 'ㅇ우웅웅!',  'ㅌ': 'ㅇ뇨옹웅!',
-      'ㅍ': 'ㅇ우웅뇨옹', 'ㅎ': 'ㅇ뇨옹뇨옹', 'ㄲ': 'ㅇ우웅우웅', 'ㅆ': 'ㅇ뇨옹우웅',
-      'ㄳ': 'ㅇ우웅뇨옹!','ㄵ': 'ㅇ뇨옹뇨옹!','ㄶ': 'ㅇ우웅우웅!','ㄺ': 'ㅇ뇨옹우웅!',
-      'ㄻ': 'ㅇ우웅뇽웅', 'ㄼ': 'ㅇ뇨옹뇽웅', 'ㄽ': 'ㅇ우웅웅뇽', 'ㄾ': 'ㅇ뇨옹웅뇽',
-      'ㄿ': 'ㅇ우웅뇽뇽', 'ㅀ': 'ㅇ뇨옹뇽뇽', 'ㅄ': 'ㅇ우웅웅웅'
+      'ㄱ': 'ㅇ우웅',   'ㄲ': 'ㅇ우웅!',  'ㄳ': 'ㅇ우우웅!','ㄴ': 'ㅇ뇽',     'ㄵ': 'ㅇ뇽!',
+      'ㄶ': 'ㅇ우뇨뇽!','ㄷ': 'ㅇ우우뇽', 'ㄹ': 'ㅇ우뇽',   'ㄺ': 'ㅇ우뇽!',  'ㄻ': 'ㅇ뇨웅!',
+      'ㄼ': 'ㅇ뇨뇽!',  'ㄽ': 'ㅇ우우뇽!','ㄾ': 'ㅇ우뇨웅!','ㄿ': 'ㅇ뇨우웅!','ㅀ': 'ㅇ뇨우뇽!',
+      'ㅁ': 'ㅇ뇨웅',   'ㅂ': 'ㅇ뇨뇽',   'ㅄ': 'ㅇ뇨뇨웅!','ㅅ': 'ㅇ우우웅', 'ㅆ': 'ㅇ웅!',
+      'ㅇ': 'ㅇ웅',     'ㅈ': 'ㅇ우뇨웅', 'ㅊ': 'ㅇ뇨우웅', 'ㅋ': 'ㅇ뇨우뇽', 'ㅌ': 'ㅇ뇨뇨웅',
+      'ㅍ': 'ㅇ뇨뇨뇽', 'ㅎ': 'ㅇ우뇨뇽'
     };
 
     // ④ 고빈도 단축 사전 (~)
     const EXACT_SHORTCUT_KO_TO_UN = {
       '우뇽': '우뇽~',
-      '안녕': '우뇨옹~',
-      '좋아': '뇨옹~'
+      '안녕': '우뇨뇽~',
+      '좋아': '뇨뇽~'
     };
 
     const SUFFIX_SHORTCUT_KO_TO_UN = {
       '에서': '뇨뇨~',
       '은': '뇽~',
-      '는': '우우웅~',
+      '는': '우웅~',
       '이': '웅~',
-      '가': '뇨뇽~',
-      '을': '우웅~',
-      '를': '우뇨우웅~',
+      '가': '뇨웅~',
+      '을': '우뇨웅~',
+      '를': '뇨우웅~',
       '에': '뇨~'
     };
 
-    // 역방향 테이블 및 길이순(최장 일치) 정렬 키
-    const UN_TO_CHO = Object.fromEntries(Object.entries(CHO_TO_UN).map(([k, v]) => [v, k]));
-    const UN_TO_JUNG = Object.fromEntries(Object.entries(JUNG_TO_UN).map(([k, v]) => [v, k]));
+    // 역방향 테이블 구축
+    const UN_TO_CHO = Object.fromEntries(
+      Object.entries(CHO_TO_UN).filter(([, v]) => v !== '').map(([k, v]) => [v, k])
+    );
+    const UN_TO_JUNG = Object.fromEntries(
+      Object.entries(JUNG_TO_UN).map(([k, v]) => [v, k])
+    );
     const UN_TO_JONG = Object.fromEntries(
       Object.entries(JONG_TO_UN).filter(([k]) => k !== '').map(([k, v]) => [v, k])
     );
@@ -242,13 +245,14 @@
       ...Object.entries(SUFFIX_SHORTCUT_KO_TO_UN).map(([k, v]) => [v, k])
     ]);
 
+    // 최장 일치(Longest-match)를 위한 길이 내림차순 정렬 키 목록
     const SORTED_CHO_KEYS = Object.keys(UN_TO_CHO).sort((a, b) => b.length - a.length);
     const SORTED_JUNG_KEYS = Object.keys(UN_TO_JUNG).sort((a, b) => b.length - a.length);
     const SORTED_JONG_KEYS = Object.keys(UN_TO_JONG).sort((a, b) => b.length - a.length);
     const SORTED_SHORTCUT_UN_KEYS = Object.keys(SHORTCUT_UN_TO_KO).sort((a, b) => b.length - a.length);
     const SORTED_SUFFIX_KO_KEYS = Object.keys(SUFFIX_SHORTCUT_KO_TO_UN).sort((a, b) => b.length - a.length);
 
-    // 3. 한글 자모 분해 및 합성
+    // 3. 한글 자모 분해 및 유니코드 합성
     function decomposeSyllable(ch) {
       const code = ch.charCodeAt(0) - 0xAC00;
       if (code < 0 || code >= 11172) return null;
@@ -267,7 +271,7 @@
       return String.fromCharCode(0xAC00 + (choIdx * 21 + jungIdx) * 28 + jongIdx);
     }
 
-    // 4. 인코더: 한국어 -> 우뇽어
+    // 4. 인코더: 한국어 -> 우뇽어 v3.0
     function encodeHangulChunk(chunk, useShortcuts) {
       if (!chunk) return '';
 
@@ -293,8 +297,12 @@
           tokens.push(ch);
           continue;
         }
-        const cvPart = CHO_TO_UN[dec.cho] + JUNG_TO_UN[dec.jung];
+        const choPart = CHO_TO_UN[dec.cho];
+        const jungPart = JUNG_TO_UN[dec.jung];
         const jongPart = JONG_TO_UN[dec.jong];
+
+        // 초성이 'ㅇ'이면 생략(빈 문자열)되어 중성이 바로 음절 블록을 시작
+        const cvPart = choPart ? `${choPart} ${jungPart}` : jungPart;
         tokens.push(jongPart ? `${cvPart} ${jongPart}` : cvPart);
       }
       return tokens.join(' ');
@@ -302,20 +310,56 @@
 
     function encode(text, useShortcuts = true) {
       const parts = text.match(/[가-힣]+|[^가-힣]+/g) || [];
-      return parts.map(part => (/^[가-힣]+$/.test(part) ? encodeHangulChunk(part, useShortcuts) : part)).join('');
+      return parts.map(part => {
+        if (/^[가-힣]+$/.test(part)) {
+          return encodeHangulChunk(part, useShortcuts);
+        }
+        // 문장부호 '!'와 '~'가 문법 토큰과 섞이지 않도록 이중 이스케이프
+        return part.replace(/!/g, '!!').replace(/~/g, '~~');
+      }).join('');
     }
 
-    // 5. 디코더: 우뇽어 -> 한국어 (무충돌 최장 일치 파서)
-    function matchLongest(text, pos, keys) {
+    // 5. 디코더 헬퍼: 홀짝 패리티(!) 기반 토큰 매칭
+    function countConsecutive(text, pos, ch) {
+      let count = 0;
+      while (pos + count < text.length && text[pos + count] === ch) {
+        count++;
+      }
+      return count;
+    }
+
+    /**
+     * pos 위치에서 keys 중 가장 긴 토큰을 매칭하되,
+     * '!'로 끝나는 후보 토큰은 뒤에 이어지는 연속 '!' 개수가 홀수(1, 3, 5...)일 때만 문법 파생으로 인정합니다.
+     * 연속 '!' 개수가 짝수(2, 4...)이면 기본 토큰만 매칭하고 '!!'는 리터럴 '!' 문장부호로 남깁니다.
+     */
+    function matchTokenWithParity(text, pos, keys) {
       for (const key of keys) {
-        const end = pos + key.length;
-        if (text.startsWith(key, pos) && !text.startsWith('~', end)) {
-          return key;
+        if (key.endsWith('!')) {
+          const base = key.slice(0, -1);
+          if (text.startsWith(base, pos)) {
+            const bangPos = pos + base.length;
+            const bangCount = countConsecutive(text, bangPos, '!');
+            const afterBangs = bangPos + bangCount;
+            if (bangCount % 2 === 1 && !text.startsWith('~', afterBangs)) {
+              return key;
+            }
+          }
+        } else {
+          if (text.startsWith(key, pos)) {
+            const endPos = pos + key.length;
+            const bangCount = countConsecutive(text, endPos, '!');
+            const afterBangs = endPos + bangCount;
+            if (bangCount % 2 === 0 && !text.startsWith('~', afterBangs)) {
+              return key;
+            }
+          }
         }
       }
       return null;
     }
 
+    // 6. 디코더: 우뇽어 v3.0 -> 한국어 (무손실 결정적 파서)
     function decode(unyongText) {
       // 줄바꿈(\n)은 유지하고 수평 공백(스페이스, 탭)만 제거
       const clean = unyongText.replace(/[ \t]/g, '');
@@ -324,12 +368,29 @@
       const output = [];
 
       while (pos < n) {
-        // 1) 단축 사전 (~) 매칭
+        // 1) 이스케이프된 문장부호 ('~~' -> '~', '!!' -> '!')
+        if (clean.startsWith('~~', pos)) {
+          output.push('~');
+          pos += 2;
+          continue;
+        }
+        if (clean.startsWith('!!', pos)) {
+          output.push('!');
+          pos += 2;
+          continue;
+        }
+
+        // 2) 단축 사전 (~) 매칭 (홀수 개의 '~'가 뒤따를 때만 단축 토큰으로 인정)
         let matchedSc = null;
         for (const scKey of SORTED_SHORTCUT_UN_KEYS) {
-          if (clean.startsWith(scKey, pos)) {
-            matchedSc = scKey;
-            break;
+          const base = scKey.slice(0, -1);
+          if (clean.startsWith(base, pos)) {
+            const tildePos = pos + base.length;
+            const tildeCount = countConsecutive(clean, tildePos, '~');
+            if (tildeCount % 2 === 1) {
+              matchedSc = scKey;
+              break;
+            }
           }
         }
         if (matchedSc !== null) {
@@ -338,37 +399,39 @@
           continue;
         }
 
-        // 2) 일반 음절 매칭: 초성 + 중성 + 선택적 종성('ㅇ' 시작)
-        let matchedSyllable = false;
-        for (const choUn of SORTED_CHO_KEYS) {
-          const jungPos = pos + choUn.length;
-          if (!clean.startsWith(choUn, pos) || clean.startsWith('~', jungPos)) continue;
+        // 3) 일반 한글 음절 파싱: [선택적 초성('웅')] + [필수 중성('뇽')] + [선택적 종성('ㅇ' 시작)]
+        let cho = 'ㅇ';
+        let jungPos = pos;
 
-          const jungUn = matchLongest(clean, jungPos, SORTED_JUNG_KEYS);
-          if (jungUn !== null) {
-            const jongPos = jungPos + jungUn.length;
-            let jong = '';
+        const choUn = matchTokenWithParity(clean, pos, SORTED_CHO_KEYS);
+        if (choUn !== null) {
+          cho = UN_TO_CHO[choUn];
+          jungPos = pos + choUn.length;
+        }
 
-            if (jongPos < n && clean[jongPos] === 'ㅇ') {
-              const jongUn = matchLongest(clean, jongPos, SORTED_JONG_KEYS);
-              if (jongUn !== null) {
-                jong = UN_TO_JONG[jongUn];
-                pos = jongPos + jongUn.length;
-              } else {
-                pos = jongPos;
-              }
+        const jungUn = matchTokenWithParity(clean, jungPos, SORTED_JUNG_KEYS);
+        if (jungUn !== null) {
+          const jung = UN_TO_JUNG[jungUn];
+          const jongPos = jungPos + jungUn.length;
+          let jong = '';
+
+          if (jongPos < n && clean[jongPos] === 'ㅇ') {
+            const jongUn = matchTokenWithParity(clean, jongPos, SORTED_JONG_KEYS);
+            if (jongUn !== null) {
+              jong = UN_TO_JONG[jongUn];
+              pos = jongPos + jongUn.length;
             } else {
               pos = jongPos;
             }
-
-            output.push(composeSyllable(UN_TO_CHO[choUn], UN_TO_JUNG[jungUn], jong));
-            matchedSyllable = true;
-            break;
+          } else {
+            pos = jongPos;
           }
-        }
-        if (matchedSyllable) continue;
 
-        // 3) 문장부호, 숫자, 줄바꿈 등 비(非)우뇽어 문자 그대로 유지
+          output.push(composeSyllable(cho, jung, jong));
+          continue;
+        }
+
+        // 4) 기타 일반 문자, 숫자, 줄바꿈 그대로 유지
         output.push(clean[pos]);
         pos += 1;
       }
@@ -376,7 +439,7 @@
       return output.join('');
     }
 
-    // 6. 로드 시 현대 한글 11,172자 무손실 왕복 자가 검증 (콘솔 출력)
+    // 7. 페이지 로드 시 현대 한글 11,172자 전체 및 문장부호·장문 자가 검증
     (function runSelfTest() {
       let failures = 0;
       for (let i = 0; i < 11172; i++) {
@@ -385,23 +448,32 @@
         const dec = decode(enc);
         if (dec !== ch) {
           failures++;
-          if (failures <= 5) console.error('Mismatch:', ch, enc, dec);
+          if (failures <= 5) console.error('Syllable mismatch:', ch, enc, dec);
         }
       }
-      const phraseTests = ['귀엽다', '잠을 자', '여름', '가게', '아기 우뇽 안녕 오늘 기분이 좋아!'];
-      for (const p of phraseTests) {
-        if (decode(encode(p, true)) !== p || decode(encode(p, false)) !== p) {
+
+      const testSentences = [
+        '귀엽다',
+        '아기 우뇽',
+        '안녕! 꼬마 우뇽은 오늘도 밝고 맑은 하늘 아래에서 귀여운 외계어 v3.0을 빠르게 읽고 쓰기를 좋아한다. 띄어쓰기가 없지만 짜릿한 의미가 살아있다!',
+        '뷁꿸값싼괜찮아읊조리다핥아먹다~!'
+      ];
+
+      for (const sentence of testSentences) {
+        if (decode(encode(sentence, true)) !== sentence || decode(encode(sentence, false)) !== sentence) {
           failures++;
-          console.error('Phrase mismatch:', p);
+          console.error('Sentence mismatch:', sentence);
         }
       }
+
       if (failures === 0) {
-        console.log('[Unyong v2.1] 11,172 Hangul syllables verified 100% lossless.');
+        console.log('[Unyong v3.0] All 11,172 modern Hangul syllables & edge cases verified 100% lossless.');
       }
     })();
 
-    // 7. DOM 이벤트 바인딩 및 IME 처리
+    // 8. UI 상태 관리 및 DOM 이벤트 바인딩
     let isKoToUn = true;
+    let currentTranslatedText = '';
 
     const inputEl = document.getElementById('input-text');
     const outputEl = document.getElementById('output-text');
@@ -423,18 +495,24 @@
       clearBtn.classList.toggle('hidden', value.length === 0);
 
       if (value.length === 0) {
-        outputEl.value = '';
+        currentTranslatedText = '';
+        outputEl.textContent = '번역 결과';
+        outputEl.classList.add('text-muted/50');
+        outputEl.classList.remove('text-ink');
         outputCount.textContent = '0';
         return;
       }
 
       const translated = isKoToUn ? encode(value, toggleShortcuts.checked) : decode(value);
-      outputEl.value = translated;
+      currentTranslatedText = translated;
+      outputEl.textContent = translated;
+      outputEl.classList.remove('text-muted/50');
+      outputEl.classList.add('text-ink');
       outputCount.textContent = translated.length;
     }
 
     swapBtn.addEventListener('click', () => {
-      const currentOutput = outputEl.value;
+      const prevOutput = currentTranslatedText;
       isKoToUn = !isKoToUn;
 
       if (isKoToUn) {
@@ -449,8 +527,8 @@
         swapIcon.style.transform = 'rotate(180deg)';
       }
 
-      if (currentOutput) {
-        inputEl.value = currentOutput;
+      if (prevOutput) {
+        inputEl.value = prevOutput;
       }
       updateTranslation();
     });
@@ -481,10 +559,10 @@
     });
 
     copyBtn.addEventListener('click', () => {
-      if (!outputEl.value) return;
+      if (!currentTranslatedText) return;
 
       const temp = document.createElement('textarea');
-      temp.value = outputEl.value;
+      temp.value = currentTranslatedText;
       temp.style.position = 'fixed';
       temp.style.opacity = '0';
       document.body.appendChild(temp);
